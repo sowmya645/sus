@@ -209,9 +209,19 @@ def run_prophet_forecast(
         test_future = test_model.make_future_dataframe(periods=len(test_df))
         test_forecast = test_model.predict(test_future)
         
-        predictions = test_forecast.iloc[train_size:]['yhat'].values
-        actuals = test_df['y'].values
-        
+        # Align predictions and actuals safely by merging on ds
+        test_merged = test_df.merge(
+            test_forecast[['ds', 'yhat']], on='ds', how='inner'
+        )
+        if len(test_merged) < 2:
+            # Fallback: use last N rows of forecast aligned by position
+            n = min(len(test_df), len(test_forecast) - train_size)
+            predictions = test_forecast.iloc[-n:]['yhat'].values
+            actuals = test_df.iloc[-n:]['y'].values
+        else:
+            predictions = test_merged['yhat'].values
+            actuals = test_merged['y'].values
+
         mape = np.mean(np.abs((actuals - predictions) / actuals)) * 100
         rmse = np.sqrt(np.mean((actuals - predictions) ** 2))
         
