@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Retail Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{--void:#000;--deep-teal:#02090A;--dark-forest:#061A1C;--forest:#102620;--card-border:#1E2C31;--neon:#36F4A4;--white:#fff;--muted:#A1A1AA;--dim:#52525B;--shade:#3F3F46}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--void);color:var(--white);font-family:'Manrope',sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:var(--deep-teal)}::-webkit-scrollbar-thumb{background:var(--shade);border-radius:3px}
+button{cursor:pointer;font-family:inherit}
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 64px;height:64px;background:rgba(0,0,0,0.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--card-border)}
+.nav-logo{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:700;cursor:pointer}
+.nav-dot{width:8px;height:8px;border-radius:50%;background:var(--neon);box-shadow:0 0 8px var(--neon)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.pulse{animation:pulse 2s infinite}
+.nav-links{display:flex;align-items:center;gap:32px}
+.nav-link{font-size:15px;font-weight:500;color:var(--muted);letter-spacing:0.3px;cursor:pointer;border:none;background:none;transition:color 0.2s}
+.nav-link:hover,.nav-link.active{color:var(--white)}
+.api-status{display:flex;align-items:center;gap:6px;font-size:13px}
+.status-dot{width:7px;height:7px;border-radius:50%}
+.nav-cta{background:var(--white);color:#000;padding:9px 22px;border-radius:9999px;font-size:14px;font-weight:600;border:none;transition:opacity 0.2s}
+.nav-cta:hover{opacity:0.85}
+.page{display:none;padding-top:64px;min-height:100vh}
+.page.active{display:block}
+
+/* HOME */
+.hero{padding:120px 64px 80px;max-width:1280px;margin:0 auto;text-align:center}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,0.06);border:1px solid var(--card-border);border-radius:9999px;padding:7px 16px;font-size:13px;color:var(--muted);margin-bottom:40px}
+.hero-title{font-size:80px;font-weight:300;line-height:1.0;letter-spacing:-2px;margin-bottom:24px;color:var(--white)}
+.hero-title span{color:var(--neon);font-weight:600}
+.hero-sub{font-size:20px;color:var(--muted);max-width:560px;margin:0 auto 48px;line-height:1.6}
+.hero-btns{display:flex;justify-content:center;gap:16px;flex-wrap:wrap}
+.btn-primary{background:var(--white);color:#000;padding:13px 28px;border-radius:9999px;font-size:15px;font-weight:600;border:none}
+.btn-primary:hover{opacity:0.88}
+.btn-ghost{background:transparent;color:var(--white);padding:12px 28px;border-radius:9999px;font-size:15px;font-weight:500;border:2px solid rgba(255,255,255,0.25)}
+.btn-ghost:hover{border-color:rgba(255,255,255,0.6)}
+.stats-strip{background:var(--dark-forest);border-top:1px solid var(--card-border);border-bottom:1px solid var(--card-border);padding:40px 64px;display:flex;justify-content:center;gap:80px;flex-wrap:wrap}
+.stat-item{text-align:center}
+.stat-num{font-size:40px;font-weight:300;letter-spacing:-1px;color:var(--white)}
+.stat-num span{color:var(--neon)}
+.stat-label{font-size:13px;color:var(--muted);margin-top:6px;letter-spacing:0.4px}
+.section{padding:80px 64px;max-width:1280px;margin:0 auto}
+.sec-tag{font-size:12px;font-weight:600;letter-spacing:2px;color:var(--neon);text-transform:uppercase;margin-bottom:16px}
+.sec-title{font-size:48px;font-weight:300;letter-spacing:-1.5px;margin-bottom:16px}
+.sec-sub{font-size:18px;color:var(--muted);max-width:560px;line-height:1.6}
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin-top:48px;background:var(--card-border);border-radius:16px;overflow:hidden}
+.feat-card{background:var(--deep-teal);padding:40px 32px;transition:background 0.2s}
+.feat-card:hover{background:var(--dark-forest)}
+.feat-icon{font-size:32px;margin-bottom:20px}
+.feat-title{font-size:20px;font-weight:600;margin-bottom:10px}
+.feat-desc{font-size:15px;color:var(--muted);line-height:1.6}
+.feat-badge{display:inline-block;margin-top:16px;background:rgba(54,244,164,0.08);border:1px solid rgba(54,244,164,0.15);border-radius:9999px;padding:4px 12px;font-size:12px;color:var(--neon);font-weight:600}
+.arch-box{background:var(--dark-forest);border:1px solid var(--card-border);border-radius:16px;padding:48px;margin-top:48px;display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap}
+.arch-node{background:var(--forest);border:1px solid var(--card-border);border-radius:10px;padding:16px 20px;text-align:center;min-width:120px}
+.arch-node.hl{border-color:rgba(54,244,164,0.3)}
+.arch-node.hl .an-title{color:var(--neon)}
+.an-icon{font-size:22px;margin-bottom:6px}
+.an-title{font-size:13px;font-weight:600}
+.an-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.arch-arrow{color:var(--shade);font-size:18px;padding:0 6px}
+.cta-section{background:var(--dark-forest);border-top:1px solid var(--card-border);border-bottom:1px solid var(--card-border);padding:80px 64px;text-align:center}
+.cta-title{font-size:52px;font-weight:300;letter-spacing:-1.5px;margin-bottom:16px}
+.cta-sub{font-size:18px;color:var(--muted);margin-bottom:40px}
+.footer{background:var(--dark-forest);border-top:1px solid var(--card-border);padding:32px 64px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}
+.footer-copy{font-size:13px;color:var(--dim)}
+
+/* DASHBOARD */
+.dash-hdr{padding:32px 64px 16px;max-width:1280px;margin:0 auto}
+.dash-title{font-size:32px;font-weight:300;letter-spacing:-0.8px}
+.dash-sub{font-size:15px;color:var(--muted);margin-top:6px}
+.dash-body{padding:0 64px 64px;max-width:1280px;margin:0 auto}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.kpi{background:var(--deep-teal);border:1px solid var(--card-border);border-radius:12px;padding:24px}
+.kpi-lbl{font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.kpi-val{font-size:30px;font-weight:300;letter-spacing:-0.5px}
+.kpi-val.green{color:var(--neon)}
+.kpi-hint{font-size:12px;color:var(--muted);margin-top:6px}
+.chart-row{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:16px}
+.card{background:var(--deep-teal);border:1px solid var(--card-border);border-radius:12px;padding:28px}
+.card-title{font-size:16px;font-weight:600;margin-bottom:4px}
+.card-sub{font-size:13px;color:var(--muted);margin-bottom:20px}
+.chart-legend{display:flex;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+.leg-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.leg-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+.anom-table{background:var(--deep-teal);border:1px solid var(--card-border);border-radius:12px;overflow:hidden;margin-bottom:16px}
+.tbl-hdr{padding:20px 24px 14px;border-bottom:1px solid var(--card-border)}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;padding:11px 20px;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:0.8px;text-transform:uppercase;background:rgba(0,0,0,0.25)}
+td{padding:13px 20px;font-size:13px;border-top:1px solid rgba(30,44,49,0.5)}
+tr:hover td{background:rgba(255,255,255,0.02)}
+.badge{display:inline-block;padding:2px 10px;border-radius:9999px;font-size:11px;font-weight:600;letter-spacing:0.3px}
+.b-high{background:rgba(239,68,68,0.12);color:#f87171;border:1px solid rgba(239,68,68,0.2)}
+.b-med{background:rgba(245,158,11,0.12);color:#fbbf24;border:1px solid rgba(245,158,11,0.2)}
+.b-low{background:rgba(54,244,164,0.1);color:var(--neon);border:1px solid rgba(54,244,164,0.2)}
+.b-beauty{background:rgba(236,72,153,0.1);color:#f9a8d4;border-radius:6px}
+.b-clothing{background:rgba(59,130,246,0.1);color:#93c5fd;border-radius:6px}
+.b-electronics{background:rgba(54,244,164,0.1);color:var(--neon);border-radius:6px}
+
+/* TIME RANGE FILTERS */
+.time-filter-btn{background:transparent;border:none;border-radius:8px;padding:8px 16px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;transition:all 0.2s;font-family:inherit}
+.time-filter-btn:hover{color:var(--white)}
+.time-filter-btn.active{background:var(--neon);color:#000;font-weight:600}
+.fc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+.fc-card{background:var(--dark-forest);border:1px solid var(--card-border);border-radius:10px;padding:20px}
+.fc-cat{font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.fc-val{font-size:26px;font-weight:300;letter-spacing:-0.5px}
+.fc-val span{font-size:13px;font-weight:400;color:var(--muted)}
+.fc-sub{font-size:12px;color:var(--muted);margin-top:3px}
+.fc-bar{margin-top:14px;height:3px;background:var(--shade);border-radius:2px}
+.fc-fill{height:100%;border-radius:2px;background:var(--neon)}
+
+/* CHAT */
+.chat-wrap{display:grid;grid-template-columns:260px 1fr;height:calc(100vh - 64px)}
+.chat-side{background:var(--dark-forest);border-right:1px solid var(--card-border);padding:20px;display:flex;flex-direction:column;gap:6px;overflow-y:auto}
+.side-title{font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;padding:0 4px}
+.prompt-btn{background:rgba(255,255,255,0.04);border:1px solid var(--card-border);border-radius:8px;padding:10px 12px;text-align:left;color:var(--muted);font-size:13px;line-height:1.4;transition:all 0.2s;cursor:pointer;font-family:inherit}
+.prompt-btn:hover{background:rgba(255,255,255,0.08);color:var(--white);border-color:rgba(54,244,164,0.2)}
+.agent-section{margin-top:auto;padding-top:16px;border-top:1px solid var(--card-border)}
+.agent-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:rgba(0,0,0,0.25);margin-bottom:5px}
+.a-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.a-name{font-size:12px;font-weight:600}
+.a-desc{font-size:11px;color:var(--muted);margin-top:1px}
+.chat-main{display:flex;flex-direction:column;height:calc(100vh - 64px)}
+.chat-msgs{flex:1;overflow-y:auto;padding:28px 40px;display:flex;flex-direction:column;gap:16px}
+.msg{display:flex;flex-direction:column;max-width:660px}
+.msg.user{align-self:flex-end;align-items:flex-end}
+.msg.assistant{align-self:flex-start}
+.msg-bub{padding:13px 17px;border-radius:13px;font-size:15px;line-height:1.6;white-space:pre-wrap}
+.msg.user .msg-bub{background:var(--white);color:#000;border-radius:13px 13px 4px 13px}
+.msg.assistant .msg-bub{background:var(--dark-forest);border:1px solid var(--card-border);border-radius:13px 13px 13px 4px}
+.msg-meta{display:flex;align-items:center;gap:8px;margin-top:5px;font-size:11px;color:var(--muted)}
+.agent-tag{padding:2px 8px;border-radius:9999px;font-size:11px;font-weight:600}
+@keyframes blink{0%,80%,100%{opacity:0}40%{opacity:1}}
+.typing-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--muted);margin:0 2px;animation:blink 1.2s infinite}
+.typing-dot:nth-child(2){animation-delay:.2s}
+.typing-dot:nth-child(3){animation-delay:.4s}
+.empty-state{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px;gap:12px}
+.empty-icon{font-size:36px;opacity:0.3}
+.empty-title{font-size:20px;font-weight:300;color:var(--muted)}
+.empty-sub{font-size:14px;color:var(--dim);max-width:340px;line-height:1.6}
+.input-area{padding:16px 40px 24px;border-top:1px solid var(--card-border)}
+.input-row{display:flex;gap:10px;align-items:flex-end}
+.chat-input{flex:1;background:var(--dark-forest);border:1px solid var(--card-border);border-radius:13px;padding:13px 16px;color:var(--white);font-size:15px;font-family:inherit;resize:none;min-height:50px;max-height:120px;line-height:1.5;outline:none;transition:border-color 0.2s}
+.chat-input::placeholder{color:var(--dim)}
+.chat-input:focus{border-color:rgba(54,244,164,0.35)}
+.send-btn{background:var(--neon);color:#000;border:none;border-radius:11px;width:50px;height:50px;font-size:20px;flex-shrink:0;transition:opacity 0.2s;display:flex;align-items:center;justify-content:center}
+.send-btn:hover{opacity:0.85}
+.send-btn:disabled{opacity:0.35;cursor:not-allowed}
+.input-hint{font-size:11px;color:var(--dim);margin-top:8px;text-align:center}
+
+/* CATALOG */
+.catalog-hdr{padding:32px 64px 0;max-width:1280px;margin:0 auto}
+.catalog-title{font-size:32px;font-weight:300;letter-spacing:-0.8px}
+.catalog-sub{font-size:15px;color:var(--muted);margin-top:6px}
+.catalog-body{padding:24px 64px 64px;max-width:1280px;margin:0 auto}
+.filter-bar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:28px;align-items:flex-end}
+.filter-group{display:flex;flex-direction:column;gap:5px}
+.filter-label{font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.filter-select{background:var(--dark-forest);border:1px solid var(--card-border);border-radius:8px;color:var(--white);padding:9px 14px;font-size:13px;font-family:inherit;outline:none;cursor:pointer;min-width:140px;transition:border-color 0.2s}
+.filter-select:focus{border-color:rgba(54,244,164,0.4)}
+.filter-select option{background:var(--dark-forest)}
+.filter-reset{background:transparent;border:1px solid var(--card-border);border-radius:8px;color:var(--muted);padding:9px 16px;font-size:13px;font-family:inherit;cursor:pointer;align-self:flex-end;transition:all 0.2s}
+.filter-reset:hover{border-color:rgba(54,244,164,0.4);color:var(--neon)}
+.catalog-count{font-size:13px;color:var(--muted);align-self:flex-end;margin-left:auto}
+.catalog-count span{color:var(--white);font-weight:600}
+.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.product-card{background:var(--deep-teal);border:1px solid var(--card-border);border-radius:14px;overflow:hidden;transition:border-color 0.2s,transform 0.15s}
+.product-card:hover{border-color:rgba(54,244,164,0.25);transform:translateY(-2px)}
+.product-img{width:100%;height:180px;object-fit:cover;background:var(--dark-forest);display:flex;align-items:center;justify-content:center;font-size:52px}
+.product-body{padding:18px 20px 20px}
+.product-brand{font-size:11px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--neon);margin-bottom:4px}
+.product-name{font-size:16px;font-weight:600;margin-bottom:10px;line-height:1.35}
+.product-specs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.spec-chip{background:rgba(255,255,255,0.05);border:1px solid var(--card-border);border-radius:6px;padding:3px 9px;font-size:11px;color:var(--muted)}
+.product-footer{display:flex;align-items:center;justify-content:space-between}
+.product-price{font-size:22px;font-weight:300;letter-spacing:-0.5px}
+.color-dot-wrap{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)}
+.color-dot{width:12px;height:12px;border-radius:50%;border:1px solid rgba(255,255,255,0.15)}
+.catalog-chat-btn{width:100%;margin-top:14px;background:rgba(54,244,164,0.07);border:1px solid rgba(54,244,164,0.2);border-radius:8px;color:var(--neon);padding:9px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;transition:background 0.2s}
+.catalog-chat-btn:hover{background:rgba(54,244,164,0.14)}
+.no-results{grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--muted)}
+.no-results-icon{font-size:40px;margin-bottom:12px;opacity:0.3}
+.no-results-txt{font-size:18px;font-weight:300}
+
+@media(max-width:1024px){
+.nav{padding:0 24px}.hero{padding:60px 24px 60px}.hero-title{font-size:44px}
+.stats-strip{gap:32px;padding:24px}.section{padding:48px 24px}
+.feat-grid{grid-template-columns:1fr}.kpi-grid{grid-template-columns:repeat(2,1fr)}
+.chart-row{grid-template-columns:1fr}.dash-hdr,.dash-body{padding-left:24px;padding-right:24px}
+.chat-wrap{grid-template-columns:1fr}.chat-side{display:none}
+.chat-msgs{padding:20px}.input-area{padding:12px 20px 20px}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo" onclick="showPage('home')">
+    <div class="nav-dot pulse"></div>
+    Smart Retail Assistant
+  </div>
+  <div class="nav-links">
+    <button class="nav-link active" onclick="showPage('home')" id="nav-home">Home</button>
+    <button class="nav-link" onclick="showPage('dashboard')" id="nav-dashboard">Dashboard</button>
+    <button class="nav-link" onclick="showPage('upload')" id="nav-upload">Upload</button>
+    <button class="nav-link" onclick="showPage('chat')" id="nav-chat">AI Chat</button>
+    <div class="api-status">
+      <div class="status-dot" id="api-dot" style="background:#52525B"></div>
+      <span id="api-txt" style="font-size:13px;color:#52525B">Checking...</span>
+    </div>
+    <button class="nav-link" id="nav-catalog" onclick="showPage('catalog')">Catalog</button>
+    <button class="nav-cta" onclick="showPage('chat')">Try Demo</button>
+  </div>
+</nav>
+
+<!-- HOME PAGE -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-badge">
+      <span class="nav-dot pulse"></span>
+      Live on Azure Container Apps · Korea Central
+    </div>
+    <h1 class="hero-title">Retail Intelligence<br><span>Reimagined</span></h1>
+    <p class="hero-sub">Multi-agent AI platform for demand forecasting, anomaly detection, and intelligent retail Q&A — powered by Azure OpenAI GPT-4o.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="showPage('dashboard')">View Dashboard</button>
+      <button class="btn-ghost" onclick="showPage('chat')">Chat with AI →</button>
+    </div>
+  </div>
+
+  <div class="stats-strip">
+    <div class="stat-item"><div class="stat-num">1,000</div><div class="stat-label">Retail Transactions</div></div>
+    <div class="stat-item"><div class="stat-num">8.87<span>%</span></div><div class="stat-label">Forecast MAPE</div></div>
+    <div class="stat-item"><div class="stat-num">53</div><div class="stat-label">Anomalies Detected</div></div>
+    <div class="stat-item"><div class="stat-num">3</div><div class="stat-label">AI Agents Active</div></div>
+    <div class="stat-item"><div class="stat-num">₹<span>442K</span></div><div class="stat-label">Total Revenue 2023</div></div>
+  </div>
+
+  <div class="section">
+    <p class="sec-tag">Capabilities</p>
+    <h2 class="sec-title">Built for retail intelligence</h2>
+    <p class="sec-sub">Three specialized AI agents work in concert to give instant insight from your retail data.</p>
+    <div class="feat-grid">
+      <div class="feat-card">
+        <div class="feat-icon">📈</div>
+        <div class="feat-title">Demand Forecasting</div>
+        <p class="feat-desc">XGBoost model trained on 1,056 daily records across 3 categories. Predicts 7–14 day revenue with high accuracy.</p>
+        <span class="feat-badge">MAPE 8.87%</span>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🔍</div>
+        <div class="feat-title">Anomaly Detection</div>
+        <p class="feat-desc">Isolation Forest algorithm flags unusual sales patterns automatically. 53 anomalies detected in 2023 data.</p>
+        <span class="feat-badge">53 Flagged</span>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🤖</div>
+        <div class="feat-title">Multi-Agent AI</div>
+        <p class="feat-desc">LangChain orchestrator routes queries to Retail Analyst, Product Knowledge RAG, or Forecast Insight agents.</p>
+        <span class="feat-badge">GPT-4o Powered</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" style="padding-top:0">
+    <p class="sec-tag">Architecture</p>
+    <h2 class="sec-title">Full-stack AI pipeline</h2>
+    <p class="sec-sub">From raw CSV to live multi-agent system on Azure.</p>
+    <div class="arch-box">
+      <div class="arch-node"><div class="an-icon">📊</div><div class="an-title">CSV Data</div><div class="an-sub">1,000 records</div></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-node"><div class="an-icon">⚙️</div><div class="an-title">ML Pipeline</div><div class="an-sub">XGBoost + IForest</div></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-node hl"><div class="an-icon">🚀</div><div class="an-title">FastAPI</div><div class="an-sub">4 REST APIs</div></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-node hl"><div class="an-icon">🤖</div><div class="an-title">LangChain</div><div class="an-sub">3 Agents</div></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-node"><div class="an-icon">☁️</div><div class="an-title">Azure</div><div class="an-sub">OpenAI + Blob</div></div>
+    </div>
+  </div>
+
+  <div class="cta-section">
+    <h2 class="cta-title">Ready to explore?</h2>
+    <p class="cta-sub">Try the live AI agents or explore the analytics dashboard.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="showPage('dashboard')">Open Dashboard</button>
+      <button class="btn-ghost" onclick="showPage('chat')">Chat with AI →</button>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="nav-logo"><div class="nav-dot"></div>Smart Retail Assistant</div>
+    <div class="footer-copy">Capstone Project 2025 · CH. Raja Sricharan</div>
+  </footer>
+</div>
+
+<!-- DASHBOARD PAGE -->
+<div class="page" id="page-dashboard">
+  <div class="dash-hdr">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px">
+      <div>
+        <h1 class="dash-title">Analytics Dashboard</h1>
+        <p class="dash-sub" id="dashboard-subtitle">Retail performance overview · Last 7 Days</p>
+      </div>
+      <div class="time-filter-group" style="display:flex;gap:8px;background:var(--dark-forest);padding:4px;border-radius:10px;border:1px solid var(--card-border)">
+        <button class="time-filter-btn active" data-range="7d" onclick="setTimeRange('7d')">Last 7 Days</button>
+        <button class="time-filter-btn" data-range="14d" onclick="setTimeRange('14d')">Last 14 Days</button>
+        <button class="time-filter-btn" data-range="30d" onclick="setTimeRange('30d')">Last 30 Days</button>
+      </div>
+    </div>
+  </div>
+  <div class="dash-body">
+    <!-- Top Overview Chart -->
+    <div class="card" style="margin-bottom:20px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div>
+          <div class="card-title">📊 Revenue Trend Overview</div>
+          <div class="card-sub" id="overview-subtitle">Daily revenue across all categories · Last 7 Days</div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center">
+          <div class="leg-item"><div class="leg-dot" style="background:#f9a8d4"></div>Beauty</div>
+          <div class="leg-item"><div class="leg-dot" style="background:#93c5fd"></div>Clothing</div>
+          <div class="leg-item"><div class="leg-dot" style="background:#36F4A4"></div>Electronics</div>
+        </div>
+      </div>
+      <div style="position:relative;height:180px">
+        <canvas id="overviewChart" role="img" aria-label="Revenue trend overview">Overview chart showing daily revenue trends across all categories.</canvas>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-lbl">Total Revenue 2023</div><div class="kpi-val">₹4,42,110</div><div class="kpi-hint">Electronics led at ₹1,54,585</div></div>
+      <div class="kpi"><div class="kpi-lbl">Forecast MAPE</div><div class="kpi-val green">8.87%</div><div class="kpi-hint">↓ improved from train baseline</div></div>
+      <div class="kpi"><div class="kpi-lbl">Anomalies Detected</div><div class="kpi-val">53</div><div class="kpi-hint">⚠ 30 in Electronics category</div></div>
+      <div class="kpi"><div class="kpi-lbl">AI Agents Active</div><div class="kpi-val green">3 / 3</div><div class="kpi-hint">✓ All agents healthy</div></div>
+    </div>
+
+    <div class="chart-row">
+      <div class="card">
+        <div class="card-title">Monthly Revenue by Category</div>
+        <div class="card-sub">Full year 2023 — Beauty, Clothing, Electronics</div>
+        <div class="chart-legend">
+          <div class="leg-item"><div class="leg-dot" style="background:#f9a8d4"></div>Beauty</div>
+          <div class="leg-item"><div class="leg-dot" style="background:#93c5fd"></div>Clothing</div>
+          <div class="leg-item"><div class="leg-dot" style="background:#36F4A4"></div>Electronics</div>
+        </div>
+        <div style="position:relative;height:220px">
+          <canvas id="lineChart" role="img" aria-label="Monthly revenue by category 2023">Monthly revenue for Beauty, Clothing and Electronics across 12 months of 2023.</canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Revenue by Category</div>
+        <div class="card-sub">Total 2023 comparison</div>
+        <div class="chart-legend">
+          <div class="leg-item"><div class="leg-dot" style="background:#f9a8d4"></div>Beauty</div>
+          <div class="leg-item"><div class="leg-dot" style="background:#93c5fd"></div>Clothing</div>
+          <div class="leg-item"><div class="leg-dot" style="background:#36F4A4"></div>Electronics</div>
+        </div>
+        <div style="position:relative;height:220px">
+          <canvas id="barChart" role="img" aria-label="Total revenue by category 2023">Beauty 138510, Clothing 148985, Electronics 154615.</canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="anom-table">
+      <div class="tbl-hdr">
+        <div class="card-title">Top Anomalous Days</div>
+        <div class="card-sub" style="margin-bottom:0">Isolation Forest — 53 anomalies flagged (5.02% of records)</div>
+      </div>
+      <table>
+        <thead><tr><th>Date</th><th>Category</th><th>Revenue</th><th>Score</th><th>Risk</th></tr></thead>
+        <tbody id="anomaly-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title" id="forecast-title">7-Day Demand Forecast</div>
+      <div class="card-sub" id="forecast-subtitle">XGBoost model prediction · Dynamic range</div>
+      <div class="fc-grid" id="forecast-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- CHAT PAGE -->
+<div class="page" id="page-chat">
+  <div class="chat-wrap">
+    <div class="chat-side">
+      <p class="side-title">Quick Prompts</p>
+      <button class="prompt-btn" onclick="sendPrompt(this.textContent)">Which category had the highest revenue in 2023?</button>
+      <button class="prompt-btn" onclick="sendPrompt(this.textContent)">What is the return policy for Electronics?</button>
+      <button class="prompt-btn" onclick="sendPrompt(this.textContent)">Should I stock up on Beauty products next week?</button>
+      <button class="prompt-btn" onclick="sendPrompt(this.textContent)">Which category had the most anomalies?</button>
+      <button class="prompt-btn" onclick="sendPrompt(this.textContent)">Forecast Electronics demand for next 14 days</button>
+      <button class="prompt-btn" onclick="sendPrompt(this.textContent)">What is the warranty policy for electronics?</button>
+      <div class="agent-section">
+        <p class="side-title" style="margin-bottom:10px">Active Agents</p>
+        <div class="agent-row"><div class="a-dot" style="background:#36F4A4"></div><div><div class="a-name">Retail Analyst</div><div class="a-desc">Sales & revenue analysis</div></div></div>
+        <div class="agent-row"><div class="a-dot" style="background:#93c5fd"></div><div><div class="a-name">Product Knowledge</div><div class="a-desc">Policies via RAG</div></div></div>
+        <div class="agent-row"><div class="a-dot" style="background:#fbbf24"></div><div><div class="a-name">Forecast Insight</div><div class="a-desc">XGBoost + GPT-4o</div></div></div>
+      </div>
+    </div>
+    <div class="chat-main">
+      <div class="chat-msgs" id="chat-msgs">
+        <div class="empty-state" id="empty-state">
+          <div class="empty-icon">💬</div>
+          <div class="empty-title">Ask anything about your retail data</div>
+          <div class="empty-sub">Try the quick prompts or type your own question. GPT-4o responds using your actual sales data.</div>
+        </div>
+      </div>
+      <div class="input-area">
+        <div class="input-row">
+          <textarea class="chat-input" id="chat-input" placeholder="Ask about revenue, forecasts, policies, anomalies..." rows="1" onkeydown="handleKey(event)"></textarea>
+          <button class="send-btn" id="send-btn" onclick="sendMessage()" disabled>↑</button>
+        </div>
+        <div class="input-hint">Connected to Azure Container App · Korea Central · Shift+Enter for new line</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- UPLOAD PAGE -->
+<div class="page" id="page-upload">
+  <div class="dash-hdr">
+    <h1 class="dash-title">Upload & Forecast</h1>
+    <p class="dash-sub">Upload your dataset and generate ML-powered forecasts</p>
+  </div>
+  <div class="dash-body">
+    <!-- Upload Section -->
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-title">📁 Upload Dataset</div>
+      <div class="card-sub">Supported: CSV, Excel (.xlsx), JSON · Max 10MB</div>
+      
+      <div class="upload-area" id="upload-dropzone" style="margin-top:20px;padding:40px;border:2px dashed var(--card-border);border-radius:12px;text-align:center;cursor:pointer;transition:all 0.2s;background:var(--dark-forest)" ondragover="event.preventDefault();this.style.borderColor='var(--neon)'" ondragleave="this.style.borderColor='var(--card-border)'" ondrop="handleDrop(event)">
+        <div style="font-size:48px;margin-bottom:12px">📊</div>
+        <div style="font-size:16px;font-weight:600;margin-bottom:8px">Drop your file here or click to browse</div>
+        <div style="font-size:13px;color:var(--muted)">CSV, Excel, JSON files supported</div>
+        <input type="file" id="file-input" style="display:none" accept=".csv,.xlsx,.xls,.json" onchange="handleFileSelect(event)">
+      </div>
+      
+      <div id="upload-progress" style="display:none;margin-top:16px">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="flex:1;height:4px;background:var(--shade);border-radius:2px;overflow:hidden">
+            <div id="progress-bar" style="width:0%;height:100%;background:var(--neon);transition:width 0.3s"></div>
+          </div>
+          <span id="progress-text" style="font-size:12px;color:var(--muted)">0%</span>
+        </div>
+      </div>
+      
+      <div id="file-info" style="display:none;margin-top:16px;padding:16px;background:rgba(54,244,164,0.05);border:1px solid rgba(54,244,164,0.2);border-radius:8px">
+        <div style="display:flex;align-items:center;gap:12px">
+          <span style="font-size:24px">📄</span>
+          <div style="flex:1">
+            <div id="file-name" style="font-weight:600"></div>
+            <div id="file-size" style="font-size:12px;color:var(--muted)"></div>
+          </div>
+          <button onclick="clearFile()" style="background:transparent;border:1px solid var(--card-border);border-radius:6px;color:var(--muted);padding:6px 12px;font-size:12px;cursor:pointer">✕ Remove</button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Configuration -->
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-title">⚙️ Forecast Configuration</div>
+      <div class="card-sub">Select columns and model parameters</div>
+      
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px">
+        <div>
+          <label style="display:block;font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Date Column</label>
+          <select id="date-column" class="filter-select" style="width:100%">
+            <option value="">Auto-detect</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block;font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Target Column</label>
+          <select id="target-column" class="filter-select" style="width:100%">
+            <option value="">Auto-detect</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block;font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Model Type</label>
+          <select id="model-type" class="filter-select" style="width:100%">
+            <option value="prophet">Prophet (Best for seasonality)</option>
+            <option value="arima">ARIMA (Trend analysis)</option>
+            <option value="xgboost">XGBoost (Complex patterns)</option>
+          </select>
+        </div>
+      </div>
+      
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px">
+        <div>
+          <label style="display:block;font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Forecast Horizon (days)</label>
+          <select id="forecast-horizon" class="filter-select" style="width:100%">
+            <option value="7">7 days</option>
+            <option value="14" selected>14 days</option>
+            <option value="30">30 days</option>
+            <option value="60">60 days</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block;font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Confidence Interval</label>
+          <select id="confidence-interval" class="filter-select" style="width:100%">
+            <option value="0.80">80%</option>
+            <option value="0.95" selected>95%</option>
+          </select>
+        </div>
+        <div style="display:flex;align-items:flex-end">
+          <button id="generate-btn" onclick="generateForecast()" class="btn-primary" style="width:100%;padding:12px" disabled>🚀 Generate Forecast</button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Preview -->
+    <div id="preview-section" class="card" style="margin-bottom:20px;display:none">
+      <div class="card-title">👁️ Data Preview</div>
+      <div class="card-sub">First 10 rows from your dataset</div>
+      <div id="preview-table" style="margin-top:16px;overflow-x:auto"></div>
+    </div>
+    
+    <!-- Results -->
+    <div id="results-section" style="display:none">
+      <div class="card" style="margin-bottom:20px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+          <div>
+            <div class="card-title">📈 Forecast Results</div>
+            <div class="card-sub" id="model-used">Generated using Prophet</div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button onclick="downloadForecast()" class="btn-primary" style="padding:10px 20px;font-size:13px">⬇ Download CSV</button>
+          </div>
+        </div>
+        
+        <!-- Metrics -->
+        <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:20px">
+          <div class="kpi">
+            <div class="kpi-lbl">Model Accuracy (MAPE)</div>
+            <div id="metric-mape" class="kpi-val green">--</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl">RMSE</div>
+            <div id="metric-rmse" class="kpi-val">--</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl">Forecast Days</div>
+            <div id="metric-horizon" class="kpi-val green">--</div>
+          </div>
+        </div>
+        
+        <!-- Insights -->
+        <div id="insights-box" style="background:rgba(54,244,164,0.05);border:1px solid rgba(54,244,164,0.2);border-radius:8px;padding:16px;margin-bottom:20px">
+          <div style="font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--neon);margin-bottom:8px">AI Insights</div>
+          <ul id="insights-list" style="margin:0;padding-left:20px;color:var(--muted);font-size:14px;line-height:1.8"></ul>
+        </div>
+        
+        <!-- Chart -->
+        <div style="position:relative;height:300px;margin-bottom:20px">
+          <canvas id="forecastChart"></canvas>
+        </div>
+        
+        <!-- Forecast Table -->
+        <div id="forecast-table" class="anom-table" style="margin-top:20px">
+          <div class="tbl-hdr" style="padding:16px 20px 12px">
+            <div class="card-title" style="font-size:14px">Detailed Forecast</div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Forecast</th>
+                <th>Lower Bound</th>
+                <th>Upper Bound</th>
+                <th>Confidence</th>
+              </tr>
+            </thead>
+            <tbody id="forecast-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CATALOG PAGE -->
+<div class="page" id="page-catalog">
+  <div class="catalog-hdr">
+    <h1 class="catalog-title">Product Catalog</h1>
+    <p class="catalog-sub">Browse, filter, and compare — ask the AI about any product</p>
+  </div>
+  <div class="catalog-body">
+    <div class="filter-bar">
+      <div class="filter-group">
+        <span class="filter-label">Brand</span>
+        <select class="filter-select" id="f-brand" onchange="applyFilters()">
+          <option value="">All Brands</option>
+          <option>Samsung</option><option>Xiaomi</option><option>Realme</option>
+          <option>iQOO</option><option>OnePlus</option><option>Vivo</option><option>Oppo</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">RAM</span>
+        <select class="filter-select" id="f-ram" onchange="applyFilters()">
+          <option value="">Any RAM</option>
+          <option value="6">6 GB</option>
+          <option value="8">8 GB</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">Storage</span>
+        <select class="filter-select" id="f-storage" onchange="applyFilters()">
+          <option value="">Any Storage</option>
+          <option value="64">64 GB</option>
+          <option value="128">128 GB</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">Color</span>
+        <select class="filter-select" id="f-color" onchange="applyFilters()">
+          <option value="">Any Color</option>
+          <option>Black</option><option>Blue</option><option>Grey</option>
+          <option>Gold</option><option>Orange</option><option>White</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">Max Price (₹)</span>
+        <select class="filter-select" id="f-price" onchange="applyFilters()">
+          <option value="">Any Price</option>
+          <option value="18000">Under ₹18,000</option>
+          <option value="20000">Under ₹20,000</option>
+          <option value="25000">Under ₹25,000</option>
+          <option value="30000">Under ₹30,000</option>
+          <option value="35000">Under ₹35,000</option>
+        </select>
+      </div>
+      <button class="filter-reset" onclick="resetFilters()">✕ Reset</button>
+      <div class="catalog-count" id="catalog-count"><span id="count-num">8</span> products</div>
+    </div>
+    <div class="product-grid" id="product-grid"></div>
+  </div>
+</div>
+
+<script>
+const API = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+  ? 'http://localhost:9000'
+  : window.location.origin;
+let sessionId = 'session_' + Date.now();
+
+// DASHBOARD TIME RANGE FILTER
+let currentTimeRange = '7d';
+
+function setTimeRange(range) {
+  currentTimeRange = range;
+  
+  // Update button styles
+  document.querySelectorAll('.time-filter-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.range === range);
+  });
+  
+  // Update subtitle
+  const rangeLabel = range === '7d' ? 'Last 7 Days' : range === '14d' ? 'Last 14 Days' : 'Last 30 Days';
+  document.getElementById('dashboard-subtitle').textContent = `Retail performance overview · ${rangeLabel}`;
+  
+  // Fetch new data
+  fetchDashboardData(range);
+}
+
+async function fetchDashboardData(range) {
+  try {
+    // Fetch dashboard data with time range
+    const response = await fetch(`${API}/api/dashboard?range=${range}`);
+    if (!response.ok) throw new Error('Failed to fetch dashboard data');
+    
+    const data = await response.json();
+    
+    // Update KPIs
+    updateKPIs(data.kpis);
+    
+    // Update anomaly table
+    updateAnomalyTable(data.anomalies);
+    
+    // Update forecast cards
+    updateForecastCards(data.forecasts);
+    
+    // Update charts
+    updateCharts(data.charts);
+    
+    // Update forecast title
+    updateForecastTitle(range);
+    
+  } catch (error) {
+    console.error('Dashboard data fetch error:', error);
+    // Fallback to static data if API fails
+    loadStaticData(range);
+  }
+}
+
+function updateKPIs(kpis) {
+  if (!kpis) return;
+  const kpiElements = document.querySelectorAll('.kpi');
+  if (kpis.revenue) {
+    kpiElements[0].querySelector('.kpi-val').textContent = `₹${kpis.revenue.toLocaleString()}`;
+    kpiElements[0].querySelector('.kpi-hint').textContent = kpis.revenueLeader || '';
+  }
+  if (kpis.mape) {
+    kpiElements[1].querySelector('.kpi-val').textContent = `${kpis.mape}%`;
+  }
+  if (kpis.anomalies !== undefined) {
+    kpiElements[2].querySelector('.kpi-val').textContent = kpis.anomalies;
+    kpiElements[2].querySelector('.kpi-hint').textContent = kpis.anomalyBreakdown || '';
+  }
+}
+
+function updateAnomalyTable(anomalies) {
+  const tbody = document.getElementById('anomaly-tbody');
+  tbody.innerHTML = '';
+  
+  if (!anomalies || anomalies.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px">No anomalies detected in this period</td></tr>';
+    return;
+  }
+  
+  anomalies.forEach(([date, cat, rev, score, risk]) => {
+    const catCls = 'b-' + cat.toLowerCase();
+    const riskCls = risk === 'HIGH' ? 'b-high' : risk === 'MEDIUM' ? 'b-med' : 'b-low';
+    tbody.innerHTML += `<tr>
+      <td>${date}</td>
+      <td><span class="badge ${catCls}">${cat}</span></td>
+      <td>${rev}</td>
+      <td>${score}</td>
+      <td><span class="badge ${riskCls}">${risk}</span></td>
+    </tr>`;
+  });
+}
+
+function updateForecastCards(forecasts) {
+  const fg = document.getElementById('forecast-grid');
+  fg.innerHTML = '';
+  
+  if (!forecasts || forecasts.length === 0) {
+    fg.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:20px">No forecast data available</div>';
+    return;
+  }
+  
+  forecasts.forEach(([cat, daily, total, pct]) => {
+    fg.innerHTML += `<div class="fc-card">
+      <div class="fc-cat">${cat}</div>
+      <div class="fc-val">${daily} <span>/ day avg</span></div>
+      <div class="fc-sub">${total} total (7d)</div>
+      <div class="fc-bar"><div class="fc-fill" style="width:${pct}%"></div></div>
+    </div>`;
+  });
+}
+
+let lineChartInstance = null;
+let barChartInstance = null;
+let overviewChartInstance = null;
+
+function updateCharts(chartData) {
+  if (!chartData) return;
+  
+  // Update overview chart
+  if (overviewChartInstance && chartData.labels) {
+    overviewChartInstance.data.labels = chartData.labels;
+    if (chartData.beauty) overviewChartInstance.data.datasets[0].data = chartData.beauty;
+    if (chartData.clothing) overviewChartInstance.data.datasets[1].data = chartData.clothing;
+    if (chartData.electronics) overviewChartInstance.data.datasets[2].data = chartData.electronics;
+    overviewChartInstance.update('none');
+  }
+  
+  // Update line chart if it exists and we have new data
+  if (lineChartInstance && chartData.labels) {
+    lineChartInstance.data.labels = chartData.labels;
+    if (chartData.beauty) lineChartInstance.data.datasets[0].data = chartData.beauty;
+    if (chartData.clothing) lineChartInstance.data.datasets[1].data = chartData.clothing;
+    if (chartData.electronics) lineChartInstance.data.datasets[2].data = chartData.electronics;
+    lineChartInstance.update('none'); // Update without animation for smoothness
+  }
+  
+  // Update bar chart if we have category totals
+  if (barChartInstance && chartData.categoryTotals) {
+    barChartInstance.data.datasets[0].data = chartData.categoryTotals;
+    barChartInstance.update('none');
+  }
+}
+
+function updateForecastTitle(range) {
+  const days = range === '7d' ? 7 : range === '14d' ? 14 : 30;
+  document.getElementById('forecast-title').textContent = `${days}-Day Demand Forecast`;
+  document.getElementById('forecast-subtitle').textContent = `XGBoost model prediction · Based on Last ${days} Days data`;
+  
+  // Update overview chart subtitle
+  const rangeLabel = range === '7d' ? 'Last 7 Days' : range === '14d' ? 'Last 14 Days' : 'Last 30 Days';
+  document.getElementById('overview-subtitle').textContent = `Daily revenue across all categories · ${rangeLabel}`;
+}
+
+// Fallback static data loader for when API is unavailable
+const STATIC_DATA = {
+  '7d': {
+    kpis: { revenue: 88420, revenueLeader: 'Electronics led at ₹30,915', mape: '8.87', anomalies: 8, anomalyBreakdown: '⚠ 5 in Electronics category' },
+    anomalies: [
+      ['2024-01-15','Electronics','₹5,030','0.704','HIGH'],
+      ['2024-01-14','Beauty','₹3,690','0.696','HIGH'],
+      ['2024-01-13','Electronics','₹3,725','0.686','HIGH'],
+      ['2024-01-12','Beauty','₹2,725','0.612','MEDIUM'],
+      ['2024-01-11','Clothing','₹1,800','0.588','LOW'],
+      ['2024-01-10','Electronics','₹2,950','0.575','MEDIUM'],
+      ['2024-01-09','Beauty','₹2,100','0.542','LOW'],
+      ['2024-01-08','Clothing','₹1,650','0.521','LOW'],
+    ],
+    forecasts: [['Beauty','₹492','₹3,446',42],['Clothing','₹512','₹3,584',44],['Electronics','₹598','₹4,186',52]],
+    charts: {
+      labels: ['Jan 9','Jan 10','Jan 11','Jan 12','Jan 13','Jan 14','Jan 15'],
+      beauty:      [4200, 4800, 5100, 5500, 4900, 5600, 6100],
+      clothing:    [5200, 5800, 5400, 6200, 5900, 6500, 6800],
+      electronics: [6800, 7200, 7500, 6900, 7800, 8200, 8600],
+      categoryTotals: [24122, 31800, 44500]
+    }
+  },
+  '14d': {
+    kpis: { revenue: 176840, revenueLeader: 'Electronics led at ₹61,830', mape: '9.12', anomalies: 15, anomalyBreakdown: '⚠ 9 in Electronics category' },
+    anomalies: [
+      ['2024-01-15','Electronics','₹5,030','0.704','HIGH'],
+      ['2024-01-14','Beauty','₹3,690','0.696','HIGH'],
+      ['2024-01-13','Electronics','₹3,725','0.686','HIGH'],
+      ['2024-01-12','Beauty','₹2,725','0.612','MEDIUM'],
+      ['2024-01-11','Clothing','₹1,800','0.588','LOW'],
+      ['2024-01-10','Electronics','₹2,950','0.575','MEDIUM'],
+      ['2024-01-09','Beauty','₹2,100','0.542','LOW'],
+      ['2024-01-08','Clothing','₹1,650','0.521','LOW'],
+      ['2024-01-07','Electronics','₹3,200','0.618','MEDIUM'],
+      ['2024-01-06','Beauty','₹2,400','0.534','LOW'],
+      ['2024-01-05','Clothing','₹1,900','0.512','LOW'],
+      ['2024-01-04','Electronics','₹2,800','0.489','LOW'],
+      ['2024-01-03','Beauty','₹1,850','0.478','LOW'],
+      ['2024-01-02','Clothing','₹1,550','0.465','LOW'],
+      ['2024-01-01','Electronics','₹2,650','0.452','LOW'],
+    ],
+    forecasts: [['Beauty','₹485','₹6,790',40],['Clothing','₹508','₹7,112',42],['Electronics','₹602','₹8,428',54]],
+    charts: {
+      labels: ['Jan 2','Jan 4','Jan 6','Jan 8','Jan 10','Jan 12','Jan 14'],
+      beauty:      [3800, 4200, 4600, 4900, 5100, 5500, 5900],
+      clothing:    [4800, 5100, 5400, 5700, 6000, 6300, 6700],
+      electronics: [6200, 6800, 7200, 7600, 8000, 8400, 8800],
+      categoryTotals: [51020, 67890, 95200]
+    }
+  },
+  '30d': {
+    kpis: { revenue: 378942, revenueLeader: 'Electronics led at ₹1,32,630', mape: '9.45', anomalies: 32, anomalyBreakdown: '⚠ 18 in Electronics category' },
+    anomalies: [
+      ['2024-01-30','Electronics','₹5,230','0.712','HIGH'],
+      ['2024-01-28','Beauty','₹3,890','0.702','HIGH'],
+      ['2024-01-26','Electronics','₹3,825','0.692','HIGH'],
+      ['2024-01-24','Beauty','₹2,925','0.622','MEDIUM'],
+      ['2024-01-22','Clothing','₹2,100','0.598','MEDIUM'],
+      ['2024-01-20','Electronics','₹3,050','0.585','MEDIUM'],
+      ['2024-01-18','Beauty','₹2,200','0.552','LOW'],
+      ['2024-01-16','Clothing','₹1,750','0.531','LOW'],
+      ['2024-01-15','Electronics','₹5,030','0.704','HIGH'],
+      ['2024-01-14','Beauty','₹3,690','0.696','HIGH'],
+    ],
+    forecasts: [['Beauty','₹478','₹14,340',38],['Clothing','₹495','₹14,850',40],['Electronics','₹610','₹18,300',56]],
+    charts: {
+      labels: ['Dec 16','Dec 20','Dec 24','Dec 28','Jan 1','Jan 8','Jan 15','Jan 22','Jan 30'],
+      beauty:      [3200, 3500, 3800, 4100, 4400, 4800, 5200, 5600, 6000],
+      clothing:    [4200, 4500, 4800, 5100, 5400, 5800, 6200, 6600, 7000],
+      electronics: [5800, 6400, 7000, 7600, 8200, 8800, 9400, 10000, 10600],
+      categoryTotals: [138510, 148985, 154615]
+    }
+  }
+};
+
+function loadStaticData(range) {
+  const d = STATIC_DATA[range] || STATIC_DATA['7d'];
+
+  updateKPIs(d.kpis);
+  updateAnomalyTable(d.anomalies);
+  updateForecastCards(d.forecasts);
+  updateCharts(d.charts);
+  updateForecastTitle(range);
+
+  const rangeLabel = range === '7d' ? 'Last 7 Days' : range === '14d' ? 'Last 14 Days' : 'Last 30 Days';
+  document.getElementById('dashboard-subtitle').textContent = `Retail performance overview · ${rangeLabel}`;
+}
+
+// NAV
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  const navEl = document.getElementById('nav-' + name);
+  if (navEl) navEl.classList.add('active');
+  if (name === 'dashboard') { initCharts(); updateCharts(STATIC_DATA[currentTimeRange].charts); }
+}
+
+// API STATUS
+async function checkApi() {
+  try {
+    const r = await fetch(API + '/health');
+    const d = await r.json();
+    const ok = d.status === 'ok';
+    document.getElementById('api-dot').style.background = ok ? '#4ade80' : '#f87171';
+    document.getElementById('api-txt').style.color = ok ? '#4ade80' : '#f87171';
+    document.getElementById('api-txt').textContent = ok ? 'API Online' : 'API Offline';
+  } catch(e) {
+    document.getElementById('api-dot').style.background = '#f87171';
+    document.getElementById('api-txt').style.color = '#f87171';
+    document.getElementById('api-txt').textContent = 'API Offline';
+  }
+}
+
+// Global loading state
+let isLoading = false;
+
+// Initialize dashboard data on page load
+document.addEventListener('DOMContentLoaded', () => {
+  initDashboardData();
+});
+
+function initDashboardData() {
+  fetchDashboardData(currentTimeRange);
+}
+
+// CHARTS
+let chartsInit = false;
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const beautyData =       [8000,14000,10000,9000,11000,10000,12000,11000,10000,15000,14000,14510];
+const clothingData =     [10000,10000,14000,13000,12000,11000,11000,12000,14000,14000,13000,9985];
+const electronicsData =  [11000,10000,12000,11000,15000,15000,14000,12000,11000,12000,12000,18585];
+const gridColor = 'rgba(30,44,49,0.8)';
+const tickColor = '#71717A';
+const ttStyle = {backgroundColor:'#061A1C',borderColor:'#1E2C31',titleColor:'#fff',bodyColor:'#A1A1AA',padding:10,cornerRadius:6};
+
+function initCharts() {
+  if (chartsInit) return;
+  chartsInit = true;
+  lineChartInstance = new Chart(document.getElementById('lineChart'), {
+    type:'line',
+    data:{
+      labels:MONTHS,
+      datasets:[
+        {label:'Beauty',data:beautyData,borderColor:'#f9a8d4',borderWidth:2,pointRadius:0,tension:0.4},
+        {label:'Clothing',data:clothingData,borderColor:'#93c5fd',borderWidth:2,pointRadius:0,tension:0.4},
+        {label:'Electronics',data:electronicsData,borderColor:'#36F4A4',borderWidth:2,pointRadius:0,tension:0.4},
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{...ttStyle,callbacks:{label:ctx=>`₹${ctx.raw.toLocaleString()}`}}},
+      scales:{
+        x:{grid:{color:gridColor},ticks:{color:tickColor}},
+        y:{grid:{color:gridColor},ticks:{color:tickColor,callback:v=>`₹${(v/1000).toFixed(0)}k`}}
+      }
+    }
+  });
+  barChartInstance = new Chart(document.getElementById('barChart'), {
+    type:'bar',
+    data:{
+      labels:['Beauty','Clothing','Electronics'],
+      datasets:[{
+        data:[138510,148985,154615],
+        backgroundColor:['#f9a8d4','#93c5fd','#36F4A4'],
+        borderRadius:6
+      }]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{...ttStyle,callbacks:{label:ctx=>`₹${ctx.raw.toLocaleString()}`}}},
+      scales:{
+        x:{grid:{color:gridColor},ticks:{color:tickColor}},
+        y:{grid:{color:gridColor},ticks:{color:tickColor,callback:v=>`₹${(v/1000).toFixed(0)}k`}}
+      }
+    }
+  });
+
+  // Overview chart — stacked area showing total revenue trend across all categories
+  const overviewLabels = ["Jan 9","Jan 10","Jan 11","Jan 12","Jan 13","Jan 14","Jan 15"];
+  const overviewBeauty =      [4200, 4800, 5100, 5500, 4900, 5600, 6100];
+  const overviewClothing =    [5200, 5800, 5400, 6200, 5900, 6500, 6800];
+  const overviewElectronics = [6800, 7200, 7500, 6900, 7800, 8200, 8600];
+  overviewChartInstance = new Chart(document.getElementById('overviewChart'), {
+    type: 'line',
+    data: {
+      labels: overviewLabels,
+      datasets: [
+        {
+          label: 'Beauty',
+          data: overviewBeauty,
+          borderColor: '#f9a8d4',
+          backgroundColor: 'rgba(249,168,212,0.12)',
+          borderWidth: 2,
+          pointRadius: 3,
+          pointHoverRadius: 5,
+          tension: 0.4,
+          fill: true
+        },
+        {
+          label: 'Clothing',
+          data: overviewClothing,
+          borderColor: '#93c5fd',
+          backgroundColor: 'rgba(147,197,253,0.10)',
+          borderWidth: 2,
+          pointRadius: 3,
+          pointHoverRadius: 5,
+          tension: 0.4,
+          fill: true
+        },
+        {
+          label: 'Electronics',
+          data: overviewElectronics,
+          borderColor: '#36F4A4',
+          backgroundColor: 'rgba(54,244,164,0.08)',
+          borderWidth: 2,
+          pointRadius: 3,
+          pointHoverRadius: 5,
+          tension: 0.4,
+          fill: true
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          ...ttStyle,
+          callbacks: {
+            label: ctx => ` ${ctx.dataset.label}: ₹${ctx.raw.toLocaleString()}`
+          }
+        }
+      },
+      scales: {
+        x: { grid: { color: gridColor }, ticks: { color: tickColor } },
+        y: {
+          grid: { color: gridColor },
+          ticks: { color: tickColor, callback: v => `₹${(v/1000).toFixed(0)}k` }
+        }
+      }
+    }
+  });
+}
+
+// CHAT
+const input = document.getElementById('chat-input');
+const sendBtn = document.getElementById('send-btn');
+const msgs = document.getElementById('chat-msgs');
+
+input.addEventListener('input', () => {
+  sendBtn.disabled = !input.value.trim() || isLoading;
+});
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function sendPrompt(text) {
+  showPage('chat');
+  setTimeout(() => { input.value = text; sendBtn.disabled = false; sendMessage(); }, 100);
+}
+
+function agentColor(agent) {
+  if (!agent) return '#A1A1AA';
+  if (agent.includes('retail')) return '#36F4A4';
+  if (agent.includes('knowledge')) return '#93c5fd';
+  if (agent.includes('forecast')) return '#fbbf24';
+  return '#A1A1AA';
+}
+
+function appendMsg(role, text, agent) {
+  const empty = document.getElementById('empty-state');
+  if (empty) empty.remove();
+  const div = document.createElement('div');
+  div.className = 'msg ' + role;
+  const color = agentColor(agent);
+  const agentLabel = agent ? agent.replace(/_/g,' ') : '';
+  div.innerHTML = role === 'user'
+    ? `<div class="msg-bub">${text}</div>`
+    : `<div class="msg-bub">${text}</div>
+       <div class="msg-meta">
+         ${agent ? `<span class="agent-tag" style="background:${color}18;border:1px solid ${color}33;color:${color}">${agentLabel}</span>` : ''}
+         <span>via Azure OpenAI GPT-4o</span>
+       </div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  return div;
+}
+
+function showTyping() {
+  const empty = document.getElementById('empty-state');
+  if (empty) empty.remove();
+  const div = document.createElement('div');
+  div.className = 'msg assistant';
+  div.id = 'typing-indicator';
+  div.innerHTML = `<div class="msg-bub" style="padding:14px 18px">
+    <span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>
+  </div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing-indicator');
+  if (t) t.remove();
+}
+
+async function sendMessage() {
+  const text = input.value.trim();
+  if (!text || isLoading) return;
+  input.value = '';
+  sendBtn.disabled = true;
+  isLoading = true;
+  appendMsg('user', text);
+  showTyping();
+  try {
+    const res = await fetch(API + '/agent/', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({message:text, session_id:sessionId})
+    });
+    const data = await res.json();
+    removeTyping();
+    appendMsg('assistant', data.response || 'No response received.', data.agent);
+  } catch(e) {
+    removeTyping();
+    appendMsg('assistant', `Connection error: ${e.message}\n\nMake sure the server is running at:\n${API}`, null);
+  }
+  isLoading = false;
+  sendBtn.disabled = !input.value.trim();
+}
+
+checkApi();
+
+// ── FILE UPLOAD & FORECAST ────────────────────────────────────────────────
+let uploadedFile = null;
+let forecastData = null;
+let forecastChart = null;
+
+document.getElementById('upload-dropzone').addEventListener('click', () => {
+  document.getElementById('file-input').click();
+});
+
+function handleFileSelect(e) {
+  const file = e.target.files[0];
+  if (file) processFile(file);
+}
+
+function handleDrop(e) {
+  e.preventDefault();
+  e.stopPropagation();
+  e.currentTarget.style.borderColor = 'var(--card-border)';
+  const file = e.dataTransfer.files[0];
+  if (file) processFile(file);
+}
+
+function formatFileSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+  return (bytes/(1024*1024)).toFixed(1) + ' MB';
+}
+
+async function processFile(file) {
+  // Validate
+  const allowed = ['.csv', '.xlsx', '.xls', '.json'];
+  const ext = '.' + file.name.split('.').pop().toLowerCase();
+  if (!allowed.includes(ext)) {
+    alert('Invalid file format. Please upload CSV, Excel, or JSON.');
+    return;
+  }
+  if (file.size > 10*1024*1024) {
+    alert('File too large. Maximum size is 10MB.');
+    return;
+  }
+  
+  uploadedFile = file;
+  
+  // Show file info
+  document.getElementById('file-name').textContent = file.name;
+  document.getElementById('file-size').textContent = formatFileSize(file.size);
+  document.getElementById('file-info').style.display = 'block';
+  
+  // Show progress
+  document.getElementById('upload-progress').style.display = 'block';
+  
+  // Simulate progress
+  let progress = 0;
+  const interval = setInterval(() => {
+    progress += 10;
+    document.getElementById('progress-bar').style.width = progress + '%';
+    document.getElementById('progress-text').textContent = progress + '%';
+    if (progress >= 100) {
+      clearInterval(interval);
+      setTimeout(() => {
+        document.getElementById('upload-progress').style.display = 'none';
+        previewFile(file);
+      }, 300);
+    }
+  }, 50);
+}
+
+function clearFile() {
+  uploadedFile = null;
+  forecastData = null;
+  document.getElementById('file-info').style.display = 'none';
+  document.getElementById('preview-section').style.display = 'none';
+  document.getElementById('results-section').style.display = 'none';
+  document.getElementById('generate-btn').disabled = true;
+  document.getElementById('date-column').innerHTML = '<option value="">Auto-detect</option>';
+  document.getElementById('target-column').innerHTML = '<option value="">Auto-detect</option>';
+  document.getElementById('file-input').value = '';
+}
+
+async function previewFile(file) {
+  const formData = new FormData();
+  formData.append('file', file);
+  
+  try {
+    const res = await fetch(API + '/api/upload/preview', {
+      method: 'POST',
+      body: formData
+    });
+    const data = await res.json();
+    
+    if (!data.columns) {
+      throw new Error('Invalid response');
+    }
+    
+    // Populate column selectors
+    const dateSelect = document.getElementById('date-column');
+    const targetSelect = document.getElementById('target-column');
+    
+    dateSelect.innerHTML = '<option value="">Auto-detect</option>';
+    targetSelect.innerHTML = '<option value="">Auto-detect</option>';
+    
+    data.columns.forEach(col => {
+      dateSelect.innerHTML += `<option value="${col.name}" ${col.name === data.detected_date_column ? 'selected' : ''}>${col.name} (${col.type})</option>`;
+      targetSelect.innerHTML += `<option value="${col.name}" ${col.name === data.detected_target_column ? 'selected' : ''}>${col.name} (${col.type})</option>`;
+    });
+    
+    // Show preview
+    if (data.preview && data.preview.length > 0) {
+      let html = '<table style="font-size:13px"><thead><tr>';
+      Object.keys(data.preview[0]).forEach(col => {
+        html += `<th>${col}</th>`;
+      });
+      html += '</tr></thead><tbody>';
+      data.preview.forEach(row => {
+        html += '<tr>';
+        Object.values(row).forEach(val => {
+          html += `<td style="max-width:200px;overflow:hidden;text-overflow:ellipsis">${val}</td>`;
+        });
+        html += '</tr>';
+      });
+      html += '</tbody></table>';
+      document.getElementById('preview-table').innerHTML = html;
+      document.getElementById('preview-section').style.display = 'block';
+    }
+    
+    document.getElementById('generate-btn').disabled = false;
+    
+  } catch(e) {
+    alert('Failed to preview file: ' + e.message);
+    clearFile();
+  }
+}
+
+async function generateForecast() {
+  if (!uploadedFile) return;
+  
+  const btn = document.getElementById('generate-btn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Generating...';
+  
+  const formData = new FormData();
+  formData.append('file', uploadedFile);
+  formData.append('date_column', document.getElementById('date-column').value);
+  formData.append('target_column', document.getElementById('target-column').value);
+  formData.append('forecast_horizon', document.getElementById('forecast-horizon').value);
+  formData.append('model_type', document.getElementById('model-type').value);
+  formData.append('confidence_interval', document.getElementById('confidence-interval').value);
+  
+  try {
+    const res = await fetch(API + '/api/upload/', {
+      method: 'POST',
+      body: formData
+    });
+    const data = await res.json();
+    
+    if (!data.success) {
+      throw new Error(data.message || 'Forecast failed');
+    }
+    
+    forecastData = data;
+    displayResults(data);
+    
+  } catch(e) {
+    alert('Forecast failed: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '🚀 Generate Forecast';
+  }
+}
+
+function displayResults(data) {
+  document.getElementById('results-section').style.display = 'block';
+  
+  // Handle fallback message
+  let modelText = `Generated using ${data.model_type.toUpperCase()} model`;
+  if (data.fallback_from) {
+    modelText += ` <span style="color:var(--neon);font-size:12px">(⚠️ Fallback from ${data.fallback_from}: ${data.fallback_reason})</span>`;
+  }
+  document.getElementById('model-used').innerHTML = modelText;
+  
+  // Metrics
+  document.getElementById('metric-mape').textContent = data.metrics.mape ? data.metrics.mape + '%' : 'N/A';
+  document.getElementById('metric-rmse').textContent = data.metrics.rmse ? '₹' + data.metrics.rmse.toLocaleString() : 'N/A';
+  document.getElementById('metric-horizon').textContent = data.forecast_data.length + ' days';
+  
+  // Insights
+  const insightsList = document.getElementById('insights-list');
+  insightsList.innerHTML = data.insights.map(i => `<li>${i}</li>`).join('');
+  
+  // Forecast table
+  const tbody = document.getElementById('forecast-tbody');
+  tbody.innerHTML = data.forecast_data.map(row => {
+    const confidence = ((row.upper_bound - row.lower_bound) / row.forecast * 100).toFixed(1);
+    return `<tr>
+      <td>${row.date}</td>
+      <td style="font-weight:600">₹${row.forecast.toLocaleString()}</td>
+      <td style="color:#A1A1AA">₹${row.lower_bound.toLocaleString()}</td>
+      <td style="color:#A1A1AA">₹${row.upper_bound.toLocaleString()}</td>
+      <td><span class="badge b-low">±${confidence}%</span></td>
+    </tr>`;
+  }).join('');
+  
+  // Chart
+  renderForecastChart(data.forecast_data);
+  
+  // Scroll to results
+  document.getElementById('results-section').scrollIntoView({ behavior: 'smooth' });
+}
+
+function renderForecastChart(data) {
+  const ctx = document.getElementById('forecastChart');
+  if (forecastChart) forecastChart.destroy();
+  
+  const labels = data.map(d => d.date);
+  const values = data.map(d => d.forecast);
+  const lower = data.map(d => d.lower_bound);
+  const upper = data.map(d => d.upper_bound);
+  
+  forecastChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [
+        {
+          label: 'Forecast',
+          data: values,
+          borderColor: '#36F4A4',
+          backgroundColor: 'rgba(54,244,164,0.1)',
+          borderWidth: 2,
+          pointRadius: 4,
+          pointBackgroundColor: '#36F4A4',
+          tension: 0.4,
+          fill: true
+        },
+        {
+          label: 'Upper Bound',
+          data: upper,
+          borderColor: 'rgba(54,244,164,0.3)',
+          borderWidth: 1,
+          pointRadius: 0,
+          tension: 0.4,
+          fill: false
+        },
+        {
+          label: 'Lower Bound',
+          data: lower,
+          borderColor: 'rgba(54,244,164,0.3)',
+          borderWidth: 1,
+          pointRadius: 0,
+          tension: 0.4,
+          fill: '-1'
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: true, labels: { color: '#A1A1AA' } },
+        tooltip: {
+          backgroundColor: '#061A1C',
+          borderColor: '#1E2C31',
+          titleColor: '#fff',
+          bodyColor: '#A1A1AA',
+          padding: 10,
+          callbacks: {
+            label: ctx => `₹${ctx.raw.toLocaleString()}`
+          }
+        }
+      },
+      scales: {
+        x: { 
+          grid: { color: 'rgba(30,44,49,0.8)' }, 
+          ticks: { color: '#71717A' } 
+        },
+        y: { 
+          grid: { color: 'rgba(30,44,49,0.8)' }, 
+          ticks: { 
+            color: '#71717A',
+            callback: v => '₹' + (v/1000).toFixed(0) + 'k'
+          } 
+        }
+      }
+    }
+  });
+}
+
+function downloadForecast() {
+  if (!forecastData || !forecastData.forecast_data) return;
+  
+  let csv = 'Date,Forecast,Lower Bound,Upper Bound\n';
+  forecastData.forecast_data.forEach(row => {
+    csv += `${row.date},${row.forecast},${row.lower_bound},${row.upper_bound}\n`;
+  });
+  
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = window.URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `forecast_${new Date().toISOString().split('T')[0]}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  window.URL.revokeObjectURL(url);
+}
+
+// ── CATALOG ────────────────────────────────────────────────────────────────
+const PRODUCTS = [
+  { id:1, brand:'Samsung',  name:'Galaxy M32',        ram:6,  storage:128, color:'Black',  price:18999, emoji:'📱' },
+  { id:2, brand:'Xiaomi',   name:'Redmi Note 11 Pro', ram:8,  storage:128, color:'Blue',   price:22999, emoji:'📱' },
+  { id:3, brand:'Realme',   name:'Narzo 50',          ram:6,  storage:64,  color:'Grey',   price:15499, emoji:'📱' },
+  { id:4, brand:'iQOO',     name:'Z6',                ram:8,  storage:128, color:'Black',  price:19999, emoji:'📱' },
+  { id:5, brand:'OnePlus',  name:'Nord CE 2 Lite',    ram:8,  storage:128, color:'Blue',   price:24999, emoji:'📱' },
+  { id:6, brand:'Vivo',     name:'V23e',              ram:8,  storage:128, color:'Gold',   price:28999, emoji:'📱' },
+  { id:7, brand:'Oppo',     name:'F21 Pro',           ram:8,  storage:128, color:'Orange', price:29999, emoji:'📱' },
+  { id:8, brand:'Samsung',  name:'Galaxy A52s',       ram:8,  storage:128, color:'White',  price:30499, emoji:'📱' },
+];
+
+const COLOR_HEX = {
+  Black:'#1a1a1a', Blue:'#3b82f6', Grey:'#6b7280',
+  Gold:'#d97706', Orange:'#ea580c', White:'#e5e7eb',
+};
+
+function formatPrice(p) {
+  return '₹' + p.toLocaleString('en-IN');
+}
+
+function renderCard(p) {
+  return `<div class="product-card" id="pc-${p.id}">
+    <div class="product-img">${p.emoji}</div>
+    <div class="product-body">
+      <div class="product-brand">${p.brand}</div>
+      <div class="product-name">${p.brand} ${p.name}</div>
+      <div class="product-specs">
+        <span class="spec-chip">${p.ram}GB RAM</span>
+        <span class="spec-chip">${p.storage}GB ROM</span>
+        <span class="spec-chip">${p.color}</span>
+      </div>
+      <div class="product-footer">
+        <div class="product-price">${formatPrice(p.price)}</div>
+        <div class="color-dot-wrap">
+          <div class="color-dot" style="background:${COLOR_HEX[p.color]||'#888'}"></div>
+          ${p.color}
+        </div>
+      </div>
+      <button class="catalog-chat-btn" onclick="askAbout('${p.brand} ${p.name}')">
+        Ask AI about this →
+      </button>
+    </div>
+  </div>`;
+}
+
+function applyFilters() {
+  const brand   = document.getElementById('f-brand').value;
+  const ram     = parseInt(document.getElementById('f-ram').value) || 0;
+  const storage = parseInt(document.getElementById('f-storage').value) || 0;
+  const color   = document.getElementById('f-color').value;
+  const price   = parseInt(document.getElementById('f-price').value) || Infinity;
+
+  const filtered = PRODUCTS.filter(p =>
+    (!brand   || p.brand  === brand)  &&
+    (!ram     || p.ram    === ram)    &&
+    (!storage || p.storage=== storage)&&
+    (!color   || p.color  === color)  &&
+    (p.price  <= price)
+  );
+
+  const grid = document.getElementById('product-grid');
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div class="no-results">
+      <div class="no-results-icon">🔍</div>
+      <div class="no-results-txt">No products match your filters</div>
+    </div>`;
+  } else {
+    grid.innerHTML = filtered.map(renderCard).join('');
+  }
+  document.getElementById('count-num').textContent = filtered.length;
+}
+
+function resetFilters() {
+  ['f-brand','f-ram','f-storage','f-color','f-price'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  applyFilters();
+}
+
+function askAbout(productName) {
+  const query = `Tell me about the ${productName} — specs, price, and is it worth buying?`;
+  showPage('chat');
+  setTimeout(() => {
+    input.value = query;
+    sendBtn.disabled = false;
+    sendMessage();
+  }, 150);
+}
+
+// init catalog on first load
+applyFilters();
+</script>
+</body>
+</html>
