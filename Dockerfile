@@ -2,9 +2,9 @@ name: Smart Retail Assistant CI/CD
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main,master ]
   pull_request:
-    branches: [ main ]
+    branches: [ main,master ]
 
 env:
   # Docker Hub image name
